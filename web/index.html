@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TheMoiras — Cloto hila · Láquesis mide · Átropos corta</title>
+<style>
+body{background:#0d0a14;color:#ece6f5;font-family:Georgia,serif;margin:0;padding:24px}
+h1{font-size:42px;margin:0}.hilo{color:#c9a227;letter-spacing:2px}
+.card{background:#1a1428;border:1px solid #3a2d5c;border-radius:16px;padding:20px;margin:16px 0}
+textarea,input{width:100%;background:#120e1f;color:#fff;border:1px solid #4a3a75;border-radius:10px;padding:12px;font-size:16px;box-sizing:border-box}
+button{background:#c9a227;color:#16101f;border:0;border-radius:10px;padding:12px 22px;font-size:17px;font-weight:bold;cursor:pointer}
+pre{white-space:pre-wrap;line-height:1.55}.prob{font-size:56px;color:#c9a227}
+.moira{display:inline-block;margin-right:18px}.moira b{color:#c9a227}
+</style></head><body>
+<h1>TheMoiras</h1><p class="hilo">CLOTO HILA · LÁQUESIS MIDE · ÁTROPOS CORTA</p>
+<p>Pega cualquier noticia, tema o pregunta. TheMoiras busca señales, mide
+escenarios con probabilidades calibradas y registra la predicción con hash
+para puntuarla cuando se resuelva. Sin humo: la credibilidad se mide.</p>
+<div class="card">
+<textarea id="tema" rows="4" placeholder="Ej.: ¿Se cae la dictadura cubana en 2027?"></textarea>
+<p><input id="horizonte" placeholder="Horizonte (ej.: antes del 31-dic-2027)"></p>
+<p><input id="criterio" placeholder="Criterio de resolución (fuente que dirime)"></p>
+<label><input type="checkbox" id="web" checked style="width:auto"> Buscar señales en la web</label>
+<p><button onclick="analizar()">Hilar · Medir · Cortar</button></p>
+</div>
+<div class="card" id="salida" style="display:none">
+<div class="prob" id="prob"></div><pre id="informe"></pre></div>
+<div class="card"><h2>Registro de Átropos</h2><pre id="registro">Cargando…</pre></div>
+<script>
+async function analizar(){
+  const r=await fetch('/api/analizar',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({tema:tema.value,horizonte:horizonte.value,criterio:criterio.value,web:web.checked})});
+  const d=await r.json();
+  salida.style.display='block';
+  prob.textContent=Math.round(d.laquesis.probabilidad*100)+'%';
+  informe.textContent=d.informe; cargarRegistro();
+}
+async function cargarRegistro(){
+  const d=await (await fetch('/api/registro')).json();
+  registro.textContent='Cadena válida: '+d.cadena_valida+' · Resueltas: '+d.calibracion.resueltas+
+    ' · Brier medio: '+(d.calibracion.brier_medio??'—')+'\n'+
+    d.entradas.map(e=>'#'+e.id+' '+Math.round(e.probabilidad*100)+'% '+e.pregunta+
+      (e.resuelta?' → '+(e.ocurrio?'ocurrió':'no ocurrió')+' (Brier '+e.brier+')':' → pendiente')).join('\n');
+}
+cargarRegistro();
+</script></body></html>

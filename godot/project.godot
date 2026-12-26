@@ -1,0 +1,14 @@
+; TheMoiras — cara Godot 4 (fase APK). La lógica vive en ../moiras (Python);
+; esta escena es la interfaz nativa que consumirá la misma API local.
+; Exportar APK requiere plantilla Android de Godot + SDK (fase siguiente).
+
+config_version=5
+
+[application]
+config/name="TheMoiras"
+config/description="Cloto hila, Láquesis mide, Átropos corta."
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/handheld/orientation=1
